@@ -1,6 +1,12 @@
 
 /**
- * D: proxima | E: anterior | A: adicionar | Q: sair
+ * main.c
+ * Player de streaming com historico.
+ *
+ * Usa uma FILA (FIFO) para as proximas musicas e uma PILHA (LIFO)
+ * para o historico de musicas ja tocadas.
+ *
+ * Comandos: D: proxima | E: anterior | A: adicionar | Q: sair
  */
 
 #include <stdio.h>
@@ -10,6 +16,10 @@
 
 /* ---------- Limpar entrada ---------- */
 
+/**
+ * Descarta os caracteres restantes da linha digitada no teclado,
+ * ate encontrar '\n' ou EOF.
+ */
 static void limpa_linha(void) {
     int c;
 
@@ -18,6 +28,12 @@ static void limpa_linha(void) {
 
 /* ---------- Leitura de texto ---------- */
 
+/**
+ * Le uma linha de texto do teclado, com tamanho dinamico (realloc).
+ * @param rotulo Texto exibido antes da leitura.
+ * @return String alocada (o chamador deve dar free) ou NULL em caso
+ *         de erro de memoria ou fim de entrada (EOF).
+ */
 static char* le_texto(const char *rotulo) {
     printf("%s", rotulo);
 
@@ -62,6 +78,12 @@ static char* le_texto(const char *rotulo) {
 
 /* ---------- Adicionar musica ---------- */
 
+/**
+ * Le do teclado os dados de uma nova musica (titulo, artista e duracao)
+ * e valida os valores digitados.
+ * @return Musica alocada (liberar com libera_musica) ou NULL se os
+ *         dados forem invalidos ou faltar memoria.
+ */
 static Musica* le_musica(void) {
 
     char *titulo = le_texto("Titulo: ");
@@ -121,6 +143,16 @@ static Musica* le_musica(void) {
 
 /* ---------- Adicionar musica inicial ---------- */
 
+/**
+ * Cria uma musica e a insere no fim da fila (usada para carregar as
+ * musicas iniciais do player).
+ * @param fi Fila de destino.
+ * @param titulo Titulo da musica.
+ * @param artista Nome do artista.
+ * @param minutos Minutos da duracao.
+ * @param segundos Segundos da duracao (0 a 59).
+ * @return 1 em sucesso, 0 em falha.
+ */
 static int adiciona_inicial(
     Fila *fi,
     const char *titulo,
@@ -146,6 +178,15 @@ static int adiciona_inicial(
 
 /* ---------- Player ---------- */
 
+/**
+ * Executa o menu do player: mostra a musica atual, a fila e, se
+ * solicitado, o historico. Trata as teclas D (proxima), E (anterior),
+ * A (adicionar) e Q (sair). Repete ate o usuario sair ou a entrada acabar.
+ * @param fi Fila com as proximas musicas.
+ * @param pi Pilha com o historico de musicas tocadas.
+ * @param atual Musica que esta tocando no momento.
+ * @return Musica que estava tocando ao encerrar (o chamador deve liberar).
+ */
 static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
 
     printf("\n==============================\n");
@@ -273,6 +314,11 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
 
 /* ---------- Funcao principal ---------- */
 
+/**
+ * Cria a fila e a pilha, carrega as musicas iniciais, inicia o player
+ * e libera toda a memoria ao final.
+ * @return 0 em sucesso, 1 em caso de erro.
+ */
 int main(void) {
 
     Fila *fi = cria_fila();
