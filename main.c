@@ -229,15 +229,21 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
             free(anterior);
             printf("O historico esta vazio.\n");
 
+                } else if (!enfilera_inicio(fi, *atual)) {
+
+            /* Desfaz o pop: devolve a musica ao historico. */
+            push(pi, *anterior);
+            free(anterior);
+            printf("Nao foi possivel voltar a musica.\n");
+
         } else {
 
-            /* Libera a musica atual. */
-            libera_musica(atual);
+            /* A musica atual voltou ao inicio da fila; */
+            free(atual);
 
             /* A musica recuperada volta ao player. */
             atual = anterior;
         }
-
     /* ---------- ADICIONAR MUSICA ---------- */
 
     } else if (tecla == 'a' || tecla == 'A') {
