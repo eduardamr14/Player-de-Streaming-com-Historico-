@@ -9,6 +9,8 @@
 #include "musica.h"
 
 Musica* cria_musica(const char *titulo, const char *artista, int minutos, int segundos) {
+    if (titulo == NULL || artista == NULL)
+    return NULL;
     Musica *m = (Musica*) malloc(sizeof(Musica));
     if (m == NULL) return NULL;
 
