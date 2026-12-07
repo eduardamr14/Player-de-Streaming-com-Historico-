@@ -43,8 +43,6 @@ Seu funcionamento segue o princípio LIFO (*Last In, First Out*), permitindo que
 
 ## Como executar
 
-O projeto pode ser executado pelo terminal do GitHub Codespaces, utilizando o compilador GCC.
-
 Primeiro, compile os arquivos com o comando:
 
 ```bash
