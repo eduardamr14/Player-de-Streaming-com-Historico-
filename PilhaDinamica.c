@@ -79,8 +79,8 @@ void imprime_pilha(Pilha *pi) {
     int pos = 1;
     for (ElementoPilha *no = pi->topo; no != NULL; no = no->prox) {
         printf("  %d. %s - %s (%d:%02d)%s\n", pos, no->dados.titulo,
-               no->dados.artista, no->dados.duracao / 60,
-               no->dados.duracao % 60,
+               no->dados.artista, no->dados.minutos,
+               no->dados.segundos,
                pos == 1 ? "  <- topo (a proxima a voltar)" : "");
         pos++;
     }
