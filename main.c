@@ -1,8 +1,20 @@
 
+/**
+ * D: proxima | E: anterior | A: adicionar | Q: sair
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "FilaDinamica.h"
 #include "PilhaDinamica.h"
+
+/* ---------- Limpar entrada ---------- */
+
+static void limpa_linha(void) {
+    int c;
+
+    while ((c = getchar()) != '\n' && c != EOF);
+}
 
 /* ---------- Leitura de texto ---------- */
 
@@ -11,19 +23,20 @@ static char* le_texto(const char *rotulo) {
 
     int tamanho = 1;
     int quantidade = 0;
+    int c;
 
     char *texto = malloc(tamanho * sizeof(char));
 
     if (texto == NULL) return NULL;
-
-    int c;
 
     while ((c = getchar()) != '\n' && c != EOF) {
 
         if (quantidade + 1 >= tamanho) {
             tamanho *= 2;
 
-            char *temp = realloc(texto, tamanho * sizeof(char));
+            char *temp = realloc(
+                texto, tamanho * sizeof(char)
+            );
 
             if (temp == NULL) {
                 free(texto);
@@ -35,6 +48,11 @@ static char* le_texto(const char *rotulo) {
 
         texto[quantidade] = (char)c;
         quantidade++;
+    }
+
+    if (c == EOF && quantidade == 0) {
+        free(texto);
+        return NULL;
     }
 
     texto[quantidade] = '\0';
@@ -91,12 +109,39 @@ static Musica* le_musica(void) {
         return NULL;
     }
 
-    Musica *nova = cria_musica(titulo, artista, minutos, segundos);
+    Musica *nova = cria_musica(
+        titulo, artista, minutos, segundos
+    );
 
     free(titulo);
     free(artista);
 
     return nova;
+}
+
+/* ---------- Adicionar musica inicial ---------- */
+
+static int adiciona_inicial(
+    Fila *fi,
+    const char *titulo,
+    const char *artista,
+    int minutos,
+    int segundos
+) {
+    Musica *m = cria_musica(
+        titulo, artista, minutos, segundos
+    );
+
+    if (m == NULL) return 0;
+
+    if (!enfilera(fi, *m)) {
+        libera_musica(m);
+        return 0;
+    }
+
+    free(m);
+
+    return 1;
 }
 
 /* ---------- Player ---------- */
@@ -117,8 +162,7 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
     printf("\nVer historico? (s/n): ");
 
     int resp = getchar();
-
-    while (getchar() != '\n' && !feof(stdin));
+    limpa_linha();
 
     if (resp == 's' || resp == 'S') {
         printf("\nHistorico:\n");
@@ -129,56 +173,89 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
     printf("Escolha: ");
 
     int tecla = getchar();
-
-    while (getchar() != '\n' && !feof(stdin));
+    limpa_linha();
 
     if (tecla == 'q' || tecla == 'Q')
         return atual;
 
+    /* ---------- PROXIMA MUSICA ---------- */
+
     if (tecla == 'd' || tecla == 'D') {
 
-        Musica *proxima = desenfilera(fi);
-
-        if (proxima == NULL) {
+        if (fila_vazia(fi)) {
             printf("A fila esta vazia.\n");
         } else {
 
-            if (atual != NULL && !push(pi, atual))
-                libera_musica(atual);
+            Musica *proxima = malloc(sizeof(Musica));
 
-            atual = proxima;
+            if (proxima == NULL) {
+                printf("Erro de memoria.\n");
+
+            } else if (atual != NULL && !push(pi, *atual)) {
+
+                free(proxima);
+                printf("Nao foi possivel atualizar o historico.\n");
+
+            } else if (!desenfilera(fi, proxima)) {
+
+                /* Desfaz a insercao no historico. */
+                if (atual != NULL) {
+                    Musica recuperada;
+                    pop(pi, &recuperada);
+                }
+
+                free(proxima);
+                printf("Nao foi possivel avancar a musica.\n");
+
+            } else {
+
+                free(atual);
+
+                atual = proxima;
+            }
         }
+
+    /* ---------- MUSICA ANTERIOR ---------- */
 
     } else if (tecla == 'e' || tecla == 'E') {
 
-       Musica anterior;
+        Musica *anterior = malloc(sizeof(Musica));
 
-if (!pop(pi, &anterior)) {
-    printf("O historico esta vazio.\n");
-} else {
-    libera_musica(atual);
+        if (anterior == NULL) {
+            printf("Erro de memoria.\n");
 
-    atual = malloc(sizeof(Musica));
+        } else if (!pop(pi, anterior)) {
 
-    if (atual == NULL) {
-        free(anterior.titulo);
-        free(anterior.artista);
+            free(anterior);
+            printf("O historico esta vazio.\n");
 
-        printf("Erro de memoria.\n");
-        return NULL;
-    }
+        } else {
 
-    *atual = anterior;
-}
+            /* Libera a musica atual. */
+            libera_musica(atual);
+
+            /* A musica recuperada volta ao player. */
+            atual = anterior;
+        }
+
+    /* ---------- ADICIONAR MUSICA ---------- */
 
     } else if (tecla == 'a' || tecla == 'A') {
 
         Musica *nova = le_musica();
 
-        if (nova == NULL || !enfilera(fi, nova)) {
-            libera_musica(nova);
+        if (nova == NULL) {
             printf("Dados invalidos. Musica nao adicionada.\n");
+
+        } else if (!enfilera(fi, *nova)) {
+
+            libera_musica(nova);
+            printf("Nao foi possivel adicionar a musica.\n");
+
         } else {
+
+            free(nova);
+
             printf("Adicionada a fila.\n");
         }
     }
@@ -194,7 +271,6 @@ int main(void) {
     Pilha *pi = cria_pilha();
 
     if (fi == NULL || pi == NULL) {
-
         printf("Erro: memoria insuficiente.\n");
 
         libera_fila(fi);
@@ -203,33 +279,58 @@ int main(void) {
         return 1;
     }
 
-    enfilera(fi, cria_musica(
-        "Dilemas da Vida Moderna", "Carol Biazin", 3, 7));
+    /* Musicas iniciais */
 
-    enfilera(fi, cria_musica(
-        "Hip Hop Phile", "BTS", 4, 17));
+    if (!adiciona_inicial(fi,
+        "Dilemas da Vida Moderna", "Carol Biazin", 3, 7) ||
 
-    enfilera(fi, cria_musica(
-        "Candy Rain", "Soul for Real", 4, 32));
+        !adiciona_inicial(fi,
+        "Hip Hop Phile", "BTS", 4, 17) ||
 
-    enfilera(fi, cria_musica(
-        "Taj Mahal", "Jorge Ben Jor", 8, 59));
+        !adiciona_inicial(fi,
+        "Candy Rain", "Soul for Real", 4, 32) ||
 
-    enfilera(fi, cria_musica(
-        "Prey", "The Neighbourhood", 4, 43));
+        !adiciona_inicial(fi,
+        "Taj Mahal", "Jorge Ben Jor", 8, 59) ||
 
-    enfilera(fi, cria_musica(
-        "Bumb n' Grind", "R.Kelly", 4, 16));
+        !adiciona_inicial(fi,
+        "Prey", "The Neighbourhood", 4, 43) ||
 
-    enfilera(fi, cria_musica(
-        "Oh! Darling", "The Beatles", 3, 28));
+        !adiciona_inicial(fi,
+        "Bumb n' Grind", "R.Kelly", 4, 16) ||
 
-    enfilera(fi, cria_musica(
-        "Do For Love", "2Pac", 4, 23));
+        !adiciona_inicial(fi,
+        "Oh! Darling", "The Beatles", 3, 28) ||
 
-    Musica *atual = desenfilera(fi);
+        !adiciona_inicial(fi,
+        "Do For Love", "2Pac", 4, 23)) {
+
+        printf("Erro ao carregar as musicas.\n");
+
+        libera_fila(fi);
+        libera_pilha(pi);
+
+        return 1;
+    }
+
+    /* Inicia com a primeira musica */
+
+    Musica *atual = malloc(sizeof(Musica));
+
+    if (atual == NULL || !desenfilera(fi, atual)) {
+
+        printf("Erro ao iniciar o player.\n");
+
+        free(atual);
+        libera_fila(fi);
+        libera_pilha(pi);
+
+        return 1;
+    }
 
     atual = player(fi, pi, atual);
+
+    /* Libera toda a memoria utilizada */
 
     libera_musica(atual);
     libera_fila(fi);
