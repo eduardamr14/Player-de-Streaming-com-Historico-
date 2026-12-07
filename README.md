@@ -16,10 +16,11 @@ Nesse contexto, a fila organiza as próximas músicas que serão reproduzidas, e
 
 ## ⚙️ Funcionalidades
 
+- O player já inicia com 8 músicas carregadas na fila.
 - Adicionar músicas à fila de reprodução.
 - Reproduzir as músicas na ordem em que foram adicionadas.
 - Avançar para a próxima música.
-- Voltar para a música anterior.
+- Voltar para a música anterior (a música que estava tocando retorna ao início da fila).
 - Consultar o histórico de reprodução.
 - Exibir as músicas que estão aguardando para tocar.
 
@@ -33,7 +34,7 @@ A fila é utilizada para armazenar as próximas músicas que serão reproduzidas
 
 Sua implementação dinâmica permite adicionar e remover músicas por meio de nós encadeados, sem a necessidade de definir um tamanho fixo para a estrutura.
 
-O funcionamento segue o princípio FIFO (*First In, First Out*), ou seja, a primeira música adicionada é a primeira a ser reproduzida.
+O funcionamento segue o princípio FIFO (*First In, First Out*), ou seja, a primeira música adicionada é a primeira a ser reproduzida. Além da inserção no fim e da remoção no início, a fila possui uma operação para inserir no início (`enfilera_inicio`), usada quando o usuário volta para a música anterior, para que a faixa que estava tocando não seja perdida.
 
 ### Pilha (LIFO)
 
@@ -95,3 +96,5 @@ player.exe
 | E | Voltar para a música anterior |
 | A | Adicionar uma música à fila |
 | Q | Encerrar o programa |
+
+As teclas aceitam maiúsculas e minúsculas. A cada rodada, o programa também pergunta se você deseja ver o histórico (`s` ou `n`).
