@@ -16,7 +16,8 @@
 typedef struct Musica {
     char titulo[TAM_TEXTO];
     char artista[TAM_TEXTO];
-    int duracao;             /* duracao em segundos */
+    int minutos;             /* duracao: minutos */
+    int segundos;            /* duracao: segundos (0 a 59) */
 } Musica;
 
 #endif
