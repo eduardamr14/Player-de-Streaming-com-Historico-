@@ -151,15 +151,25 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
 
     } else if (tecla == 'e' || tecla == 'E') {
 
-        Musica *anterior = pop(pi);
+       Musica anterior;
 
-        if (anterior == NULL) {
-            printf("O historico esta vazio.\n");
-        } else {
+if (!pop(pi, &anterior)) {
+    printf("O historico esta vazio.\n");
+} else {
+    libera_musica(atual);
 
-            libera_musica(atual);
-            atual = anterior;
-        }
+    atual = malloc(sizeof(Musica));
+
+    if (atual == NULL) {
+        free(anterior.titulo);
+        free(anterior.artista);
+
+        printf("Erro de memoria.\n");
+        return NULL;
+    }
+
+    *atual = anterior;
+}
 
     } else if (tecla == 'a' || tecla == 'A') {
 
