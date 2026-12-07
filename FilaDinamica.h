@@ -32,6 +32,12 @@ void libera_fila(Fila *fi);
 int enfilera(Fila *fi, Musica dados);
 
 /**
+ * Insere a musica no INICIO da fila (usado ao voltar uma faixa).
+ * Retorna 1 em sucesso, 0 em falha.
+ */
+int enfilera_inicio(Fila *fi, Musica dados);
+
+/**
  * Remove o elemento do inicio e copia a musica removida para *saida.
  * Retorna 1 em sucesso, 0 se a fila for NULL ou estiver vazia.
  */

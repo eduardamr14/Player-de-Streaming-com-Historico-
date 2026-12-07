@@ -60,6 +60,26 @@ int enfilera(Fila *fi, Musica dados) {
     return 1;
 }
 
+int enfilera_inicio(Fila *fi, Musica dados) {
+    if (fi == NULL) return 0;
+
+    ElementoFila *novo = (ElementoFila*) malloc(sizeof(ElementoFila));
+
+    if (novo == NULL) return 0;
+
+    novo->dados = dados;
+    novo->prox = fi->inicio;
+    fi->inicio = novo;
+
+    if (fi->fim == NULL) {
+        fi->fim = novo;
+    }
+
+    fi->tamanho++;
+
+    return 1;
+}
+
 int desenfilera(Fila *fi, Musica *saida) {
     if (fi == NULL || fi->inicio == NULL) return 0;
 
