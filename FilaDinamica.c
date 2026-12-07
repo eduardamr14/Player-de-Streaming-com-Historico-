@@ -20,11 +20,17 @@ Fila* cria_fila() {
 void libera_fila(Fila *fi) {
     if (fi != NULL) {
         ElementoFila *aux;
+
         while (fi->inicio != NULL) {
             aux = fi->inicio;
             fi->inicio = fi->inicio->prox;
+
+            free(aux->dados.titulo);
+            free(aux->dados.artista);
+
             free(aux);
         }
+
         free(fi);
     }
 }
