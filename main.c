@@ -38,17 +38,32 @@ static int le_inteiro(const char *rotulo) {
 
 static void imprime_musica(Musica m) {
     printf("%s - %s (%d:%02d)", m.titulo, m.artista,
-           m.duracao / 60, m.duracao % 60);
+           m.minutos, m.segundos);
 }
 
-static Musica cria_musica(const char *titulo, const char *artista, int duracao) {
-    Musica m;
-    strncpy(m.titulo, titulo, TAM_TEXTO - 1);
-    m.titulo[TAM_TEXTO - 1] = '\0';
-    strncpy(m.artista, artista, TAM_TEXTO - 1);
-    m.artista[TAM_TEXTO - 1] = '\0';
-    m.duracao = duracao;
-    return m;
+/**
+ * Catalogo inicial: estas musicas ja entram na fila ao abrir o player.
+ * Para trocar ou acrescentar musicas, basta editar esta lista
+ * (titulo, artista, minutos, segundos). Nao ha limite de quantidade:
+ * o programa conta sozinho quantas musicas existem aqui.
+ */
+static const Musica catalogo[] = {
+    {"Evidencias",          "Chitaozinho e Xororo", 4, 30},
+    {"Garota de Ipanema",   "Tom Jobim",            3, 0},
+    {"Aquarela",            "Toquinho",             4, 0},
+    {"Cheia de Manias",     "Raca Negra",           3, 50},
+    {"Trem-Bala",           "Ana Vilela",           3, 50},
+    {"Tempo Perdido",       "Legiao Urbana",        5, 0},
+    {"Facil",               "Jota Quest",           4, 0},
+    {"Anna Julia",          "Los Hermanos",         3, 10}
+};
+
+/** Coloca todas as musicas do catalogo na fila de proximas. */
+static void carrega_catalogo(Fila *fi) {
+    int total = sizeof(catalogo) / sizeof(catalogo[0]);
+    for (int i = 0; i < total; i++) {
+        enfilera(fi, catalogo[i]);
+    }
 }
 
 static void mostra_menu(void) {
@@ -59,7 +74,6 @@ static void mostra_menu(void) {
     printf(" 4 - Ver musica atual\n");
     printf(" 5 - Ver fila de proximas\n");
     printf(" 6 - Ver historico\n");
-    printf(" 7 - Carregar musicas de exemplo\n");
     printf(" 0 - Sair\n");
     printf("==============================\n");
 }
@@ -76,6 +90,8 @@ int main(void) {
         return 1;
     }
 
+    carrega_catalogo(fi);         /* musicas ja entram na fila */
+
     Musica atual;
     int tem_atual = 0;            /* 1 se ha musica tocando */
     int opcao;
@@ -89,8 +105,10 @@ int main(void) {
             Musica m;
             le_texto("Titulo: ", m.titulo, TAM_TEXTO);
             le_texto("Artista: ", m.artista, TAM_TEXTO);
-            m.duracao = le_inteiro("Duracao (segundos): ");
-            if (m.titulo[0] == '\0' || m.duracao < 0) {
+            m.minutos = le_inteiro("Duracao - minutos: ");
+            m.segundos = le_inteiro("Duracao - segundos (0 a 59): ");
+            if (m.titulo[0] == '\0' || m.minutos < 0 ||
+                m.segundos < 0 || m.segundos > 59) {
                 printf("Dados invalidos. Musica nao adicionada.\n");
             } else if (enfilera(fi, m)) {
                 printf("Adicionada a fila: ");
@@ -152,14 +170,6 @@ int main(void) {
         case 6:
             printf("Historico (%d):\n", tamanho_pilha(pi));
             imprime_pilha(pi);
-            break;
-
-        case 7:
-            enfilera(fi, cria_musica("Musica A", "Artista 1", 180));
-            enfilera(fi, cria_musica("Musica B", "Artista 2", 215));
-            enfilera(fi, cria_musica("Musica C", "Artista 3", 197));
-            enfilera(fi, cria_musica("Musica D", "Artista 4", 240));
-            printf("4 musicas de exemplo adicionadas a fila.\n");
             break;
 
         case 0:
