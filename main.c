@@ -48,14 +48,14 @@ static void imprime_musica(Musica m) {
  * o programa conta sozinho quantas musicas existem aqui.
  */
 static const Musica catalogo[] = {
-    {"Evidencias",          "Chitaozinho e Xororo", 4, 30},
-    {"Garota de Ipanema",   "Tom Jobim",            3, 0},
-    {"Aquarela",            "Toquinho",             4, 0},
-    {"Cheia de Manias",     "Raca Negra",           3, 50},
-    {"Trem-Bala",           "Ana Vilela",           3, 50},
-    {"Tempo Perdido",       "Legiao Urbana",        5, 0},
-    {"Facil",               "Jota Quest",           4, 0},
-    {"Anna Julia",          "Los Hermanos",         3, 10}
+    {"Dilemas da Vida Moderna",          "Carol Biazin", 3, 07},
+    {"Hip Hop Phile",   "BTS",            4, 17},
+    {"Candy Rain",            "Soul for Real",             4, 32},
+    {"Taj Mahal",     "Jorge Ben Jor",           8, 59},
+    {"Prey",           "The Neighbourhood",           4, 43},
+    {"Bumb n' Grind",       "R.Kelly",        4, 16},
+    {"Oh! Darling",               "The Beatles",           3, 28},
+    {"Do For Love",          "2Pac",         4, 23}
 };
 
 /** Coloca todas as musicas do catalogo na fila de proximas. */
