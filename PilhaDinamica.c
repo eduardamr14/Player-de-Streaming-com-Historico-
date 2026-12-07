@@ -1,8 +1,14 @@
+/**
+ * PilhaDinamica.c
+ * Implementacao da pilha dinamica (LIFO) com lista encadeada.
+ * Guarda o historico de musicas tocadas: insere e remove sempre no topo.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "PilhaDinamica.h"
 
-Pilha* cria_pilha() {
+Pilha* cria_pilha(void) {
     Pilha *pi = (Pilha*) malloc(sizeof(Pilha));
 
     if (pi != NULL) {

@@ -23,7 +23,7 @@ typedef struct Fila {
 } Fila;
 
 /** Cria uma fila vazia. Retorna NULL se faltar memoria. */
-Fila* cria_fila();
+Fila* cria_fila(void);
 
 /** Libera todos os elementos e a propria fila. */
 void libera_fila(Fila *fi);

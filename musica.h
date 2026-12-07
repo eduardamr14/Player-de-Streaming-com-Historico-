@@ -1,6 +1,12 @@
 #ifndef MUSICA_H
 #define MUSICA_H
 
+/**
+ * musica.h
+ * Define o tipo Musica e as funcoes para criar, liberar e imprimir.
+ */
+
+/** Musica: titulo e artista alocados dinamicamente, mais a duracao. */
 typedef struct Musica {
     char *titulo;
     char *artista;

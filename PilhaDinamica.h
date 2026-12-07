@@ -22,7 +22,7 @@ typedef struct Pilha {
 } Pilha;
 
 /** Cria uma pilha vazia. Retorna NULL se faltar memoria. */
-Pilha* cria_pilha();
+Pilha* cria_pilha(void);
 
 /** Libera todos os elementos e a propria pilha. */
 void libera_pilha(Pilha *pi);

@@ -1,13 +1,15 @@
 
 /**
- * FilaDinamica
+ * FilaDinamica.c
+ * Implementacao da fila dinamica (FIFO) com lista encadeada.
+ * Guarda as proximas musicas a tocar: insere no fim e remove no inicio.
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include "FilaDinamica.h"
 
-Fila* cria_fila() {
+Fila* cria_fila(void) {
     Fila *fi = (Fila*) malloc(sizeof(Fila));
 
     if (fi != NULL) {
