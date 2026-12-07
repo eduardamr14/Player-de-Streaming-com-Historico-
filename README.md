@@ -1,12 +1,20 @@
 # Player de Streaming com Histórico
 
-## Objetivo
+**Autora:** Eduarda Moura Ramos
+
+## 🎯 Objetivo
 
 Este projeto tem como objetivo desenvolver um player de streaming musical utilizando a linguagem C e estruturas de dados dinâmicas para gerenciar a reprodução das músicas e manter o histórico de execução.
 
 A aplicação permite gerenciar uma fila de reprodução, navegar entre as músicas e consultar o histórico de faixas executadas, demonstrando na prática o funcionamento e a utilidade das estruturas de dados em uma situação do cotidiano.
 
-## Funcionalidades
+## 🎵 Aplicação prática
+
+O projeto simula o funcionamento de um player de streaming musical, semelhante a plataformas como Spotify e YouTube Music.
+
+Nesse contexto, a fila organiza as próximas músicas que serão reproduzidas, enquanto a pilha mantém o histórico das faixas executadas, permitindo consultar e recuperar músicas anteriores.
+
+## ⚙️ Funcionalidades
 
 - Adicionar músicas à fila de reprodução.
 - Reproduzir as músicas na ordem em que foram adicionadas.
@@ -15,13 +23,15 @@ A aplicação permite gerenciar uma fila de reprodução, navegar entre as músi
 - Consultar o histórico de reprodução.
 - Exibir as músicas que estão aguardando para tocar.
 
-## Estruturas de dados utilizadas
+## 🧩 Estruturas de dados utilizadas
 
-O projeto utiliza duas estruturas de dados:
+O projeto utiliza duas estruturas de dados, ambas implementadas de forma dinâmica, com alocação de memória e utilização de nós encadeados.
 
 ### Fila (FIFO)
 
 A fila é utilizada para armazenar as próximas músicas que serão reproduzidas.
+
+Sua implementação dinâmica permite adicionar e remover músicas por meio de nós encadeados, sem a necessidade de definir um tamanho fixo para a estrutura.
 
 O funcionamento segue o princípio FIFO (*First In, First Out*), ou seja, a primeira música adicionada é a primeira a ser reproduzida.
 
@@ -29,9 +39,11 @@ O funcionamento segue o princípio FIFO (*First In, First Out*), ou seja, a prim
 
 A pilha é utilizada para armazenar o histórico de músicas reproduzidas.
 
+Sua implementação também utiliza alocação dinâmica de memória e nós encadeados, permitindo armazenar as faixas executadas.
+
 Seu funcionamento segue o princípio LIFO (*Last In, First Out*), permitindo que a última música reproduzida seja a primeira a ser recuperada quando o usuário deseja voltar.
 
-## Organização dos arquivos
+## 📁 Organização dos arquivos
 
 - `main.c` — contém a execução principal e a interação com o usuário.
 - `musica.c` — contém as funções de criação, liberação e exibição das músicas.
@@ -41,21 +53,41 @@ Seu funcionamento segue o princípio LIFO (*Last In, First Out*), permitindo que
 - `PilhaDinamica.c` — contém as operações da pilha.
 - `PilhaDinamica.h` — contém a definição da pilha e seus protótipos.
 
-## Como executar
+## ▶️ Como executar
 
-Primeiro, compile os arquivos com o comando:
+O projeto pode ser compilado e executado em qualquer ambiente que possua o compilador GCC instalado, incluindo Linux, macOS e Windows (via MinGW ou WSL).
+
+**1. Compile os arquivos**
+
+No terminal, execute o comando correspondente ao seu ambiente:
+
+Linux, macOS, GitHub Codespaces ou WSL:
 
 ```bash
 gcc main.c musica.c FilaDinamica.c PilhaDinamica.c -o player
 ```
 
-Em seguida, execute o programa:
+Windows (MinGW):
+
+```bash
+gcc main.c musica.c FilaDinamica.c PilhaDinamica.c -o player.exe
+```
+
+**2. Execute o programa**
+
+Linux, macOS, GitHub Codespaces ou WSL:
 
 ```bash
 ./player
 ```
 
-## Comandos do programa
+Windows (MinGW):
+
+```bash
+player.exe
+```
+
+## 🎮 Comandos do programa
 
 | Tecla | Função |
 |---|---|
