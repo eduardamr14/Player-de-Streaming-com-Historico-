@@ -162,7 +162,8 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
     printf("\nVer historico? (s/n): ");
 
     int resp = getchar();
-    limpa_linha();
+    if (resp == EOF) return atual;
+    if (resp != '\n') limpa_linha();
 
     if (resp == 's' || resp == 'S') {
         printf("\nHistorico:\n");
@@ -173,7 +174,8 @@ static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
     printf("Escolha: ");
 
     int tecla = getchar();
-    limpa_linha();
+    if (tecla == EOF) return atual;
+    if (tecla != '\n') limpa_linha();
 
     if (tecla == 'q' || tecla == 'Q')
         return atual;
