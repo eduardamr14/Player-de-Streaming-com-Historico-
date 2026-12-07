@@ -1,187 +1,229 @@
-/**
- * main.c
- * Player de Streaming com Historico.
- *
- * - Fila  (FilaDinamica)  -> proximas musicas a tocar (FIFO)
- * - Pilha (PilhaDinamica) -> historico de musicas ja tocadas (LIFO)
- *
- * Proxima : push(atual) na pilha + desenfilera() da fila
- * Voltar  : pop() da pilha vira a musica atual
- */
 
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 #include "FilaDinamica.h"
 #include "PilhaDinamica.h"
 
-/* ---------- Funcoes auxiliares de entrada/saida ---------- */
+/* ---------- Leitura de texto ---------- */
 
-/** Le uma linha do teclado e remove o '\n' final. */
-static void le_texto(const char *rotulo, char *destino, int tam) {
+static char* le_texto(const char *rotulo) {
     printf("%s", rotulo);
-    if (fgets(destino, tam, stdin) == NULL) {
-        destino[0] = '\0';
-        return;
+
+    int tamanho = 1;
+    int quantidade = 0;
+
+    char *texto = malloc(tamanho * sizeof(char));
+
+    if (texto == NULL) return NULL;
+
+    int c;
+
+    while ((c = getchar()) != '\n' && c != EOF) {
+
+        if (quantidade + 1 >= tamanho) {
+            tamanho *= 2;
+
+            char *temp = realloc(texto, tamanho * sizeof(char));
+
+            if (temp == NULL) {
+                free(texto);
+                return NULL;
+            }
+
+            texto = temp;
+        }
+
+        texto[quantidade] = (char)c;
+        quantidade++;
     }
-    destino[strcspn(destino, "\n")] = '\0';
+
+    texto[quantidade] = '\0';
+
+    return texto;
 }
 
-/** Le um inteiro do teclado (retorna -1 se a entrada for invalida). */
-static int le_inteiro(const char *rotulo) {
-    char linha[32];
-    int valor;
-    printf("%s", rotulo);
-    if (fgets(linha, sizeof(linha), stdin) == NULL) return -1;
-    if (sscanf(linha, "%d", &valor) != 1) return -1;
-    return valor;
-}
+/* ---------- Adicionar musica ---------- */
 
-static void imprime_musica(Musica m) {
-    printf("%s - %s (%d:%02d)", m.titulo, m.artista,
-           m.minutos, m.segundos);
-}
+static Musica* le_musica(void) {
 
-/**
- * Catalogo inicial: estas musicas ja entram na fila ao abrir o player.
- * Para trocar ou acrescentar musicas, basta editar esta lista
- * (titulo, artista, minutos, segundos). Nao ha limite de quantidade:
- * o programa conta sozinho quantas musicas existem aqui.
- */
-static const Musica catalogo[] = {
-    {"Dilemas da Vida Moderna",          "Carol Biazin", 3, 07},
-    {"Hip Hop Phile",   "BTS",            4, 17},
-    {"Candy Rain",            "Soul for Real",             4, 32},
-    {"Taj Mahal",     "Jorge Ben Jor",           8, 59},
-    {"Prey",           "The Neighbourhood",           4, 43},
-    {"Bumb n' Grind",       "R.Kelly",        4, 16},
-    {"Oh! Darling",               "The Beatles",           3, 28},
-    {"Do For Love",          "2Pac",         4, 23}
-};
+    char *titulo = le_texto("Titulo: ");
 
-/** Coloca todas as musicas do catalogo na fila de proximas. */
-static void carrega_catalogo(Fila *fi) {
-    int total = sizeof(catalogo) / sizeof(catalogo[0]);
-    for (int i = 0; i < total; i++) {
-        enfilera(fi, catalogo[i]);
+    if (titulo == NULL) return NULL;
+
+    char *artista = le_texto("Artista: ");
+
+    if (artista == NULL) {
+        free(titulo);
+        return NULL;
     }
+
+    char *entrada = le_texto("Duracao - minutos: ");
+
+    if (entrada == NULL) {
+        free(titulo);
+        free(artista);
+        return NULL;
+    }
+
+    int minutos = atoi(entrada);
+    free(entrada);
+
+    entrada = le_texto("Duracao - segundos (0 a 59): ");
+
+    if (entrada == NULL) {
+        free(titulo);
+        free(artista);
+        return NULL;
+    }
+
+    int segundos = atoi(entrada);
+    free(entrada);
+
+    if (titulo[0] == '\0' ||
+        minutos < 0 ||
+        segundos < 0 ||
+        segundos > 59 ||
+        (minutos == 0 && segundos == 0)) {
+
+        free(titulo);
+        free(artista);
+
+        return NULL;
+    }
+
+    Musica *nova = cria_musica(titulo, artista, minutos, segundos);
+
+    free(titulo);
+    free(artista);
+
+    return nova;
 }
 
-static void mostra_menu(void) {
-    printf("\n=========== PLAYER ===========\n");
-    printf(" 1 - Adicionar musica a fila\n");
-    printf(" 2 - Proxima musica\n");
-    printf(" 3 - Voltar para a musica anterior\n");
-    printf(" 4 - Ver musica atual\n");
-    printf(" 5 - Ver fila de proximas\n");
-    printf(" 6 - Ver historico\n");
-    printf(" 0 - Sair\n");
-    printf("==============================\n");
+/* ---------- Player ---------- */
+
+static Musica* player(Fila *fi, Pilha *pi, Musica *atual) {
+
+    printf("\n==============================\n");
+    printf("TOCANDO AGORA: ");
+
+    if (atual != NULL)
+        imprime_musica(atual);
+    else
+        printf("(nenhuma)");
+
+    printf("\n\nProximas:\n");
+    imprime_fila(fi);
+
+    printf("\nVer historico? (s/n): ");
+
+    int resp = getchar();
+
+    while (getchar() != '\n' && !feof(stdin));
+
+    if (resp == 's' || resp == 'S') {
+        printf("\nHistorico:\n");
+        imprime_pilha(pi);
+    }
+
+    printf("\n[D] Proxima  [E] Anterior  [A] Adicionar  [Q] Sair\n");
+    printf("Escolha: ");
+
+    int tecla = getchar();
+
+    while (getchar() != '\n' && !feof(stdin));
+
+    if (tecla == 'q' || tecla == 'Q')
+        return atual;
+
+    if (tecla == 'd' || tecla == 'D') {
+
+        Musica *proxima = desenfilera(fi);
+
+        if (proxima == NULL) {
+            printf("A fila esta vazia.\n");
+        } else {
+
+            if (atual != NULL && !push(pi, atual))
+                libera_musica(atual);
+
+            atual = proxima;
+        }
+
+    } else if (tecla == 'e' || tecla == 'E') {
+
+        Musica *anterior = pop(pi);
+
+        if (anterior == NULL) {
+            printf("O historico esta vazio.\n");
+        } else {
+
+            libera_musica(atual);
+            atual = anterior;
+        }
+
+    } else if (tecla == 'a' || tecla == 'A') {
+
+        Musica *nova = le_musica();
+
+        if (nova == NULL || !enfilera(fi, nova)) {
+            libera_musica(nova);
+            printf("Dados invalidos. Musica nao adicionada.\n");
+        } else {
+            printf("Adicionada a fila.\n");
+        }
+    }
+
+    return player(fi, pi, atual);
 }
 
-/* ---------- Programa principal ---------- */
+/* ---------- Funcao principal ---------- */
 
 int main(void) {
-    Fila *fi = cria_fila();       /* proximas musicas */
-    Pilha *pi = cria_pilha();     /* historico */
+
+    Fila *fi = cria_fila();
+    Pilha *pi = cria_pilha();
+
     if (fi == NULL || pi == NULL) {
+
         printf("Erro: memoria insuficiente.\n");
+
         libera_fila(fi);
         libera_pilha(pi);
+
         return 1;
     }
 
-    carrega_catalogo(fi);         /* musicas ja entram na fila */
+    enfilera(fi, cria_musica(
+        "Dilemas da Vida Moderna", "Carol Biazin", 3, 7));
 
-    Musica atual;
-    int tem_atual = 0;            /* 1 se ha musica tocando */
-    int opcao;
+    enfilera(fi, cria_musica(
+        "Hip Hop Phile", "BTS", 4, 17));
 
-    do {
-        mostra_menu();
-        opcao = le_inteiro("Opcao: ");
+    enfilera(fi, cria_musica(
+        "Candy Rain", "Soul for Real", 4, 32));
 
-        switch (opcao) {
-        case 1: {
-            Musica m;
-            le_texto("Titulo: ", m.titulo, TAM_TEXTO);
-            le_texto("Artista: ", m.artista, TAM_TEXTO);
-            m.minutos = le_inteiro("Duracao - minutos: ");
-            m.segundos = le_inteiro("Duracao - segundos (0 a 59): ");
-            if (m.titulo[0] == '\0' || m.minutos < 0 ||
-                m.segundos < 0 || m.segundos > 59) {
-                printf("Dados invalidos. Musica nao adicionada.\n");
-            } else if (enfilera(fi, m)) {
-                printf("Adicionada a fila: ");
-                imprime_musica(m);
-                printf("\n");
-            } else {
-                printf("Erro ao adicionar (memoria insuficiente).\n");
-            }
-            break;
-        }
+    enfilera(fi, cria_musica(
+        "Taj Mahal", "Jorge Ben Jor", 8, 59));
 
-        case 2: {  /* PROXIMA */
-            Musica proxima;
-            if (!desenfilera(fi, &proxima)) {
-                printf("A fila esta vazia. Nao ha proxima musica.\n");
-                break;
-            }
-            if (tem_atual && !push(pi, atual)) {
-                printf("Erro ao salvar no historico.\n");
-            }
-            atual = proxima;
-            tem_atual = 1;
-            printf("Tocando agora: ");
-            imprime_musica(atual);
-            printf("\n");
-            break;
-        }
+    enfilera(fi, cria_musica(
+        "Prey", "The Neighbourhood", 4, 43));
 
-        case 3: {  /* VOLTAR */
-            Musica anterior;
-            if (!pop(pi, &anterior)) {
-                printf("O historico esta vazio. Nao ha musica anterior.\n");
-                break;
-            }
-            /* A musica atual e descartada ao voltar (decisao de projeto). */
-            atual = anterior;
-            tem_atual = 1;
-            printf("Voltando para: ");
-            imprime_musica(atual);
-            printf("\n");
-            break;
-        }
+    enfilera(fi, cria_musica(
+        "Bumb n' Grind", "R.Kelly", 4, 16));
 
-        case 4:
-            if (tem_atual) {
-                printf("Tocando agora: ");
-                imprime_musica(atual);
-                printf("\n");
-            } else {
-                printf("Nenhuma musica tocando.\n");
-            }
-            break;
+    enfilera(fi, cria_musica(
+        "Oh! Darling", "The Beatles", 3, 28));
 
-        case 5:
-            printf("Fila de proximas (%d):\n", tamanho_fila(fi));
-            imprime_fila(fi);
-            break;
+    enfilera(fi, cria_musica(
+        "Do For Love", "2Pac", 4, 23));
 
-        case 6:
-            printf("Historico (%d):\n", tamanho_pilha(pi));
-            imprime_pilha(pi);
-            break;
+    Musica *atual = desenfilera(fi);
 
-        case 0:
-            printf("Encerrando...\n");
-            break;
+    atual = player(fi, pi, atual);
 
-        default:
-            printf("Opcao invalida.\n");
-        }
-    } while (opcao != 0);
-
+    libera_musica(atual);
     libera_fila(fi);
     libera_pilha(pi);
+
     return 0;
 }
